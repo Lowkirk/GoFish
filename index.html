@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ocean Cleanup Quest - Game Edukasi</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            height: 100vh;
+            max-height: 700px;
+            background: #fff;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* ===== SCREENS ===== */
+        .screen {
+            display: none;
+            width: 100%;
+            height: 100%;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* NAME INPUT SCREEN */
+        #nameInputScreen {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .input-container {
+            text-align: center;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .input-container h1 {
+            font-size: 3em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .input-container p {
+            font-size: 1.2em;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+
+        .input-container input {
+            width: 300px;
+            padding: 15px 20px;
+            font-size: 1em;
+            border: none;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            transition: all 0.3s ease;
+        }
+
+        .input-container input:focus {
+            outline: none;
+            background: white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transform: scale(1.05);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 1em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .btn-primary {
+            background: #ffcc00;
+            color: #333;
+            box-shadow: 0 5px 15px rgba(255, 204, 0, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 204, 0, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid white;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-3px);
+        }
+
+        /* GAME SCREEN */
+        #gameScreen {
+            background: linear-gradient(180deg, #1e3c72 0%, #2a5298 50%, #7dd3c0 100%);
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .game-info {
+            display: flex;
+            gap: 40px;
+        }
+
+        #gameCanvas {
+            flex: 1;
+            background: linear-gradient(180deg, #1e5f7f 0%, #2a7fa8 50%, #87ceeb 100%);
+            border: 3px solid #333;
+            border-radius: 10px;
+            cursor: crosshair;
+            display: block;
+            margin-bottom: 15px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .control-btn {
+            width: 70px;
+            height: 70px;
+            font-size: 2em;
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .control-btn:hover {
+            background: #5568d3;
+            transform: scale(1.1);
+        }
+
+        .control-btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-exit {
+            background: #e74c3c;
+            width: 80px;
+            height: auto;
+            padding: 10px;
+            font-size: 0.9em;
+            margin-left: 20px;
+        }
+
+        .btn-exit:hover {
+            background: #c0392b;
+        }
+
+        /* END SCREEN */
+        #endScreen {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            position: relative;
+        }
+
+        .end-screen-content {
+            width: 90%;
+            max-width: 600px;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .end-screen-content h1 {
+            text-align: center;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        /* SLIDESHOW */
+        .slideshow-container {
+            position: relative;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .slide {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        .slide h2 {
+            font-size: 2em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .slide p, .slide li {
+            font-size: 1em;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .slide ul {
+            margin-left: 20px;
+        }
+
+        .slide-stats {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .slide-stats p {
+            font-size: 1.2em;
+            margin: 10px 0;
+        }
+
+        .slide-stats .stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #ffcc00;
+        }
+
+        /* SLIDESHOW DOTS */
+        .slideshow-dots {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .dot {
+            height: 12px;
+            width: 12px;
+            margin: 0 5px;
+            background-color: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            display: inline-block;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .dot.active {
+            background-color: #ffcc00;
+        }
+
+        .dot:hover {
+            background-color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* NAVIGATION */
+        .slideshow-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .slideshow-nav button {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid white;
+            width: 50px;
+            height: 50px;
+            font-size: 1.5em;
+            border-radius: 50%;
+        }
+
+        .slideshow-nav button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* BUTTONS */
+        .end-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .end-buttons button {
+            width: 150px;
+            padding: 15px;
+            font-size: 1em;
+        }
+
+        /* LEADERBOARD MODAL */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 600px;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s ease;
+        }
+
+        .modal-content h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        .leaderboard-list {
+            list-style: none;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            background: #f9f9f9;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .leaderboard-item:hover {
+            background: #efefef;
+            transform: translateX(5px);
+        }
+
+        .leaderboard-rank {
+            font-weight: bold;
+            font-size: 1.2em;
+            min-width: 40px;
+        }
+
+        .leaderboard-rank.rank-1 {
+            color: #ffd700;
+            font-size: 1.5em;
+        }
+
+        .leaderboard-rank.rank-2 {
+            color: #c0c0c0;
+            font-size: 1.3em;
+        }
+
+        .leaderboard-rank.rank-3 {
+            color: #cd7f32;
+            font-size: 1.1em;
+        }
+
+        .leaderboard-name {
+            flex: 1;
+            margin-left: 15px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .leaderboard-time {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .modal-close {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .modal-close button {
+            width: 150px;
+        }
+
+        /* ANIMATIONS */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        .loading {
+            color: #ffcc00;
+            text-align: center;
+            font-size: 0.9em;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- SCREEN 1: NAME INPUT -->
+        <div id="nameInputScreen" class="screen active">
+            <div class="input-container">
+                <h1>🌊 Ocean Cleanup Quest</h1>
+                <p>Selamatkan laut dari sampah!</p>
+                <input type="text" id="playerName" placeholder="Masukkan nama Anda" maxlength="20">
+                <div class="btn-group">
+                    <button class="btn-primary" onclick="startGame()">Mulai Permainan</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN 2: GAME -->
+        <div id="gameScreen" class="screen">
+            <div class="game-header">
+                <div class="game-info">
+                    <div>👤 <span id="playerDisplay">Player</span></div>
+                    <div>⏱️ <span id="timerDisplay">0:00</span></div>
+                    <div>🗑️ <span id="trashDisplay">0/20</span></div>
+                </div>
+            </div>
+            <canvas id="gameCanvas"></canvas>
+            <div class="controls">
+                <button class="control-btn" onclick="game.moveLeft()">⬅️</button>
+                <button class="control-btn" onclick="game.fish()">🎣</button>
+                <button class="control-btn" onclick="game.moveRight()">➡️</button>
+                <button class="btn-primary btn-exit" onclick="exitGame()">Keluar</button>
+            </div>
+        </div>
+
+        <!-- SCREEN 3: END GAME -->
+        <div id="endScreen" class="screen">
+            <div class="end-screen-content">
+                <h1>🎉 Permainan Selesai!</h1>
+
+                <!-- SLIDESHOW -->
+                <div class="slideshow-container">
+                    <!-- SLIDE 1: HASIL GAMEPLAY -->
+                    <div class="slide active">
+                        <h2>📊 Hasil Anda</h2>
+                        <div class="slide-stats">
+                            <p>👤 Nama: <span id="resultName" class="stat-value">-</span></p>
+                            <p>⏱️ Waktu: <span id="resultTime" class="stat-value">-</span></p>
+                            <p>🗑️ Sampah Terkumpul: <span id="resultTrash" class="stat-value">-</span></p>
+                        </div>
+                        <p style="text-align: center; font-size: 1.1em;">
+                            Terima kasih telah membantu membersihkan laut! 🌊
+                        </p>
+                    </div>
+
+                    <!-- SLIDE 2: SDG 14 -->
+                    <div class="slide">
+                        <h2>🌍 SDG 14: Life Below Water</h2>
+                        <p><strong>Tujuan Pembangunan Berkelanjutan ke-14</strong> berfokus pada konservasi dan pemanfaatan berkelanjutan lautan, laut, dan sumber daya laut.</p>
+                        <p>Game ini menunjukkan pentingnya:</p>
+                        <ul>
+                            <li>🌊 Menjaga kebersihan lautan</li>
+                            <li>🐟 Melindungi ekosistem laut</li>
+                            <li>♻️ Mengurangi polusi sampah di laut</li>
+                            <li>🤝 Kesadaran kolektif terhadap lingkungan</li>
+                        </ul>
+                    </div>
+
+                    <!-- SLIDE 3: FAKTA POLUSI -->
+                    <div class="slide">
+                        <h2>📈 Fakta Polusi Laut</h2>
+                        <ul>
+                            <li><strong>8 juta ton</strong> sampah plastik masuk ke laut setiap tahun</li>
+                            <li><strong>90%</strong> sampah plastik di laut berasal dari 10 sungai besar</li>
+                            <li><strong>100 juta</strong> makhluk laut terancam oleh polusi plastik</li>
+                            <li>Plastik membutuhkan <strong>400-1000 tahun</strong> untuk terurai</li>
+                            <li>Mikroplastik sudah ditemukan di <strong>99% burung laut</strong></li>
+                        </ul>
+                    </div>
+
+                    <!-- SLIDE 4: AKSI NYATA -->
+                    <div class="slide">
+                        <h2>💡 Aksi Nyata yang Bisa Anda Lakukan</h2>
+                        <ul>
+                            <li><strong>🛍️ Kurangi penggunaan plastik sekali pakai</strong> - Bawa tas belanja sendiri, gunakan botol minum yang dapat digunakan kembali</li>
+                            <li><strong>♻️ Daur ulang sampah dengan benar</strong> - Pisahkan sampah organik dan anorganik</li>
+                            <li><strong>🌊 Dukung program pembersihan pantai</strong> - Ikuti kegiatan gotong royong membersihkan pantai</li>
+                            <li><strong>🎓 Edukasi lingkungan</strong> - Ajari keluarga dan teman tentang pentingnya menjaga laut</li>
+                            <li><strong>🐟 Konsumsi ikan berkelanjutan</strong> - Pilih produk seafood dari penangkapan yang bertanggung jawab</li>
+                            <li><strong>🏭 Dukung perusahaan ramah lingkungan</strong> - Pilih produk dari brand yang peduli lingkungan</li>
+                            <li><strong>🗣️ Advokasi kebijakan</strong> - Dukung gerakan untuk regulasi plastik lebih ketat</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- DOTS NAVIGATION -->
+                <div class="slideshow-dots">
+                    <span class="dot active" onclick="currentSlide(1)"></span>
+                    <span class="dot" onclick="currentSlide(2)"></span>
+                    <span class="dot" onclick="currentSlide(3)"></span>
+                    <span class="dot" onclick="currentSlide(4)"></span>
+                </div>
+
+                <!-- SLIDESHOW NAVIGATION BUTTONS -->
+                <div class="slideshow-nav">
+                    <button onclick="changeSlide(-1)">❮ Sebelumnya</button>
+                    <span id="slideCounter" style="font-weight: bold;">1 / 4</span>
+                    <button onclick="changeSlide(1)">Berikutnya ❯</button>
+                </div>
+
+                <!-- BUTTONS -->
+                <div class="end-buttons">
+                    <button class="btn-secondary" onclick="viewLeaderboard()">🏆 Leaderboard</button>
+                    <button class="btn-primary" onclick="playAgain()">Mainkan Lagi</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- LEADERBOARD MODAL -->
+    <div id="leaderboardModal" class="modal">
+        <div class="modal-content">
+            <h2>🏆 Leaderboard Top 10</h2>
+            <div id="leaderboardLoading" class="loading">Memuat data...</div>
+            <ul id="leaderboardList" class="leaderboard-list"></ul>
+            <div class="modal-close">
+                <button class="btn-secondary" onclick="closeLeaderboard()">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== GAME CONFIGURATION =====
+        const WEB_APP_URL = 'https://script.google.com/macros/d/AKfycbw0LEtibvAC0miGmSTRMIlNtIxIyidgxKVVB8zLxJn4PuJs40NNVECNzi8sjWPpjoI2/usercallable';
+        
+        // ===== TRASH DATA =====
+        const TRASH_TYPES = [
+            { emoji: '🍾', name: 'Plastik Botol', color: '#4CAF50' },
+            { emoji: '🛍️', name: 'Kantong Plastik', color: '#2196F3' },
+            { emoji: '🥫', name: 'Kaleng Minuman', color: '#FF9800' },
+            { emoji: '⬜', name: 'Styrofoam', color: '#9C27B0' },
+            { emoji: '🪝', name: 'Pancing Putus', color: '#F44336' },
+            { emoji: '🛞', name: 'Ban Mobil', color: '#795548' },
+            { emoji: '📱', name: 'Sampah Elektronik', color: '#607D8B' }
+        ];
+
+        const FISH_TYPES = [
+            { emoji: '🐠', name: 'Ikan Nemo', speed: 2 },
+            { emoji: '🐟', name: 'Ikan Mas', speed: 1.5 },
+            { emoji: '🦈', name: 'Hiu', speed: 3 },
+            { emoji: '🐙', name: 'Gurita', speed: 1 },
+            { emoji: '🦑', name: 'Cumi-cumi', speed: 2.5 },
+            { emoji: '🦞', name: 'Lobster', speed: 1.2 },
+            { emoji: '🦀', name: 'Kepiting', speed: 1.8 }
+        ];
+
+        // ===== GAME STATE =====
+        let currentPlayer = '';
+        let currentSlide = 1;
+
+        class Game {
+            constructor() {
+                this.canvas = document.getElementById('gameCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.gameActive = false;
+                this.reset();
+            }
+
+            reset() {
+                this.canvas.width = this.canvas.offsetWidth;
+                this.canvas.height = this.canvas.offsetHeight;
+                
+                this.player = {
+                    x: this.canvas.width / 2,
+                    y: this.canvas.height - 60,
+                    width: 40,
+                    height: 40,
+                    speed: 6
+                };
+
+                this.trash = [];
+                this.fish = [];
+                this.fishingLine = null;
+                this.startTime = Date.now();
+                this.trashCollected = 0;
+                this.gameOver = false;
+                this.spawnedTrash = 0;
+                this.lastSpawnTime = 0;
+                this.spawnInterval = 3000; // 3 seconds
+                this.isMovingLeft = false;
+                this.isMovingRight = false;
+
+                // Spawn initial 12 fish
+                for (let i = 0; i < 12; i++) {
+                    this.spawnFish();
+                }
+
+                this.gameActive = true;
+                this.gameLoop();
+            }
+
+            spawnFish() {
+                const fishType = FISH_TYPES[Math.floor(Math.random() * FISH_TYPES.length)];
+                const side = Math.random() > 0.5 ? 'left' : 'right';
+                
+                this.fish.push({
+                    x: side === 'left' ? -30 : this.canvas.width + 30,
+                    y: Math.random() * (this.canvas.height - 150),
+                    width: 35,
+                    height: 25,
+                    speed: fishType.speed * (0.8 + Math.random() * 0.4),
+                    emoji: fishType.emoji,
+                    direction: side === 'left' ? 1 : -1
+                });
+            }
+
+            spawnTrash() {
+                if (this.spawnedTrash >= 20) return;
+                
+                const now = Date.now();
+                if (now - this.lastSpawnTime < this.spawnInterval) return;
+
+                const trashType = TRASH_TYPES[Math.floor(Math.random() * TRASH_TYPES.length)];
+                this.trash.push({
+                    x: Math.random() * (this.canvas.width - 30),
+                    y: Math.random() * (this.canvas.height * 0.6),
+                    width: 30,
+                    height: 30,
+                    emoji: trashType.emoji,
+                    name: trashType.name,
+                    collected: false,
+                    collectProgress: 0,
+                    maxProgress: 1000
+                });
+
+                this.spawnedTrash++;
+                this.lastSpawnTime = now;
+            }
+
+            moveLeft() {
+                this.isMovingLeft = true;
+                setTimeout(() => this.isMovingLeft = false, 100);
+            }
+
+            moveRight() {
+                this.isMovingRight = true;
+                setTimeout(() => this.isMovingRight = false, 100);
+            }
+
+            fish() {
+                if (!this.fishingLine) {
+                    this.fishingLine = {
+                        startTime: Date.now(),
+                        fromX: this.player.x + this.player.width / 2,
+                        fromY: this.player.y,
+                        endX: this.player.x + this.player.width / 2,
+                        endY: this.player.y - 150,
+                        progress: 0
+                    };
+                }
+            }
+
+            update() {
+                if (!this.gameActive || this.gameOver) return;
+
+                // Update player position
+                if (this.isMovingLeft && this.player.x > 0) {
+                    this.player.x -= this.player.speed;
+                }
+                if (this.isMovingRight && this.player.x < this.canvas.width - this.player.width) {
+                    this.player.x += this.player.speed;
+                }
+
+                // Update fish
+                for (let f of this.fish) {
+                    f.x += f.speed * f.direction;
+                    if (f.x > this.canvas.width + 50 || f.x < -50) {
+                        f.x = f.direction > 0 ? -30 : this.canvas.width + 30;
+                        f.y = Math.random() * (this.canvas.height - 150);
+                    }
+
+                    // Check collision with player
+                    if (!this.fishingLine && this.checkCollision(this.player, f)) {
+                        this.endGame(false);
+                    }
+                }
+
+                // Spawn trash
+                this.spawnTrash();
+
+                // Update trash
+                for (let t of this.trash) {
+                    if (!t.collected) {
+                        t.y += 0.5; // Slow drift down
+
+                        // Check if in fishing range
+                        if (this.fishingLine && this.fishingLine.progress >= 0.7) {
+                            const lineCenterX = this.fishingLine.fromX + (this.fishingLine.endX - this.fishingLine.fromX) * 0.3;
+                            const lineCenterY = this.fishingLine.fromY + (this.fishingLine.endY - this.fishingLine.fromY) * 0.3;
+                            
+                            const distX = t.x + t.width / 2 - lineCenterX;
+                            const distY = t.y + t.height / 2 - lineCenterY;
+                            const dist = Math.sqrt(distX * distX + distY * distY);
+
+                            if (dist < 40) {
+                                t.collectProgress += 50;
+                                t.y -= 2;
+
+                                if (t.collectProgress >= t.maxProgress) {
+                                    t.collected = true;
+                                    this.trashCollected++;
+                                    updateUI();
+
+                                    if (this.trashCollected >= 20) {
+                                        this.endGame(true);
+                                    }
+                                }
+                            }
+                        } else if (this.fishingLine) {
+                            t.collectProgress = Math.max(0, t.collectProgress - 30);
+                        } else {
+                            t.collectProgress = Math.max(0, t.collectProgress - 20);
+                        }
+                    }
+                }
+
+                // Update fishing line
+                if (this.fishingLine) {
+                    this.fishingLine.progress += 0.08;
+                    if (this.fishingLine.progress >= 1) {
+                        this.fishingLine = null;
+                    }
+                }
+            }
+
+            checkCollision(rect1, rect2) {
+                return rect1.x < rect2.x + rect2.width &&
+                       rect1.x + rect1.width > rect2.x &&
+                       rect1.y < rect2.y + rect2.height &&
+                       rect1.y + rect1.height > rect2.y;
+            }
+
+            draw() {
+                // Clear canvas
+                this.ctx.fillStyle = 'rgba(135, 206, 235, 0.1)';
+                this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+                // Draw player
+                this.ctx.font = '30px Arial';
+                this.ctx.textAlign = 'center';
+                this.ctx.textBaseline = 'middle';
+                this.ctx.fillText('🧑‍🌾', this.player.x + this.player.width / 2, this.player.y + this.player.height / 2);
+
+                // Draw trash
+                for (let t of this.trash) {
+                    if (!t.collected && t.y < this.canvas.height) {
+                        this.ctx.font = '24px Arial';
+                        this.ctx.fillText(t.emoji, t.x + t.width / 2, t.y + t.height / 2);
+
+                        // Draw collection progress bar
+                        if (t.collectProgress > 0) {
+                            const progress = t.collectProgress / t.maxProgress;
+                            this.ctx.fillStyle = 'rgba(255, 200, 0, 0.8)';
+                            this.ctx.fillRect(t.x, t.y - 8, t.width * progress, 4);
+                            this.ctx.strokeStyle = 'rgba(255, 200, 0, 1)';
+                            this.ctx.lineWidth = 1;
+                            this.ctx.strokeRect(t.x, t.y - 8, t.width, 4);
+                        }
+                    }
+                }
+
+                // Draw fish
+                for (let f of this.fish) {
+                    this.ctx.font = '20px Arial';
+                    this.ctx.fillText(f.emoji, f.x, f.y);
+                }
+
+                // Draw fishing line
+                if (this.fishingLine) {
+                    const progress = Math.sin(this.fishingLine.progress * Math.PI) * 0.5 + 0.5;
+                    const currentX = this.fishingLine.fromX + (this.fishingLine.endX - this.fishingLine.fromX) * progress;
+                    const currentY = this.fishingLine.fromY + (this.fishingLine.endY - this.fishingLine.fromY) * progress;
+
+                    this.ctx.strokeStyle = 'rgba(200, 200, 200, 0.8)';
+                    this.ctx.lineWidth = 2;
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(this.fishingLine.fromX, this.fishingLine.fromY);
+                    this.ctx.lineTo(currentX, currentY);
+                    this.ctx.stroke();
+
+                    this.ctx.font = '16px Arial';
+                    this.ctx.fillText('🎣', currentX - 5, currentY - 5);
+                }
+            }
+
+            gameLoop() {
+                this.update();
+                this.draw();
+                if (this.gameActive) {
+                    requestAnimationFrame(() => this.gameLoop());
+                }
+            }
+
+            endGame(success) {
+                this.gameActive = false;
+                this.gameOver = true;
+                const elapsedTime = (Date.now() - this.startTime) / 1000;
+
+                if (success) {
+                    showEndScreen(elapsedTime);
+                } else {
+                    showEndScreen(elapsedTime);
+                }
+            }
+        }
+
+        // ===== UI FUNCTIONS =====
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function startGame() {
+            const nameInput = document.getElementById('playerName').value.trim();
+            if (!nameInput) {
+                alert('Silakan masukkan nama Anda');
+                return;
+            }
+            currentPlayer = nameInput;
+            showScreen('gameScreen');
+            document.getElementById('playerDisplay').textContent = currentPlayer;
+            game = new Game();
+        }
+
+        function updateUI() {
+            document.getElementById('trashDisplay').textContent = `${game.trashCollected}/20`;
+            
+            const elapsed = Math.floor((Date.now() - game.startTime) / 1000);
+            const minutes = Math.floor(elapsed / 60);
+            const seconds = elapsed % 60;
+            document.getElementById('timerDisplay').textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function exitGame() {
+            if (confirm('Apakah Anda yakin ingin keluar dari permainan?')) {
+                game.gameActive = false;
+                showScreen('nameInputScreen');
+                document.getElementById('playerName').value = '';
+            }
+        }
+
+        function showEndScreen(elapsedTime) {
+            const minutes = Math.floor(elapsedTime / 60);
+            const seconds = (elapsedTime % 60).toFixed(2);
+            const timeString = `${minutes}:${seconds.toString().padStart(5, '0')}`;
+
+            document.getElementById('resultName').textContent = currentPlayer;
+            document.getElementById('resultTime').textContent = timeString;
+            document.getElementById('resultTrash').textContent = `${game.trashCollected}/20`;
+
+            currentSlide = 1;
+            updateSlideshow();
+            showScreen('endScreen');
+
+            // Save score
+            saveScore(currentPlayer, elapsedTime);
+        }
+
+        function changeSlide(n) {
+            currentSlide += n;
+            if (currentSlide > 4) currentSlide = 1;
+            if (currentSlide < 1) currentSlide = 4;
+            updateSlideshow();
+        }
+
+        function currentSlide(n) {
+            currentSlide = n;
+            updateSlideshow();
+        }
+
+        function updateSlideshow() {
+            const slides = document.querySelectorAll('.slide');
+            const dots = document.querySelectorAll('.dot');
+
+            slides.forEach(s => s.classList.remove('active'));
+            dots.forEach(d => d.classList.remove('active'));
+
+            slides[currentSlide - 1].classList.add('active');
+            dots[currentSlide - 1].classList.add('active');
+            document.getElementById('slideCounter').textContent = `${currentSlide} / 4`;
+        }
+
+        function playAgain() {
+            showScreen('nameInputScreen');
+            document.getElementById('playerName').value = '';
+            document.getElementById('playerName').focus();
+        }
+
+        function viewLeaderboard() {
+            document.getElementById('leaderboardModal').classList.add('active');
+            loadLeaderboard();
+        }
+
+        function closeLeaderboard() {
+            document.getElementById('leaderboardModal').classList.remove('active');
+        }
+
+        // ===== LEADERBOARD FUNCTIONS =====
+        function saveScore(name, time) {
+            const data = {
+                action: 'saveScore',
+                name: name,
+                time: time
+            };
+
+            fetch(WEB_APP_URL, {
+                method: 'POST',
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+                console.log('Score saved:', result);
+            })
+            .catch(error => {
+                console.error('Error saving score:', error);
+                // Fallback to localStorage
+                saveScoreLocally(name, time);
+            });
+        }
+
+        function loadLeaderboard() {
+            fetch(WEB_APP_URL + '?action=getLeaderboard')
+            .then(response => response.json())
+            .then(data => {
+                displayLeaderboard(data.leaderboard);
+            })
+            .catch(error => {
+                console.error('Error loading leaderboard:', error);
+                // Fallback to localStorage
+                loadLeaderboardLocally();
+            });
+        }
+
+        function displayLeaderboard(leaderboard) {
+            const list = document.getElementById('leaderboardList');
+            const loading = document.getElementById('leaderboardLoading');
+            
+            list.innerHTML = '';
+            loading.style.display = 'none';
+
+            if (!leaderboard || leaderboard.length === 0) {
+                list.innerHTML = '<li style="text-align: center; padding: 20px; color: #999;">Belum ada data leaderboard</li>';
+                return;
+            }
+
+            leaderboard.forEach((item, index) => {
+                const minutes = Math.floor(item.time / 60);
+                const seconds = (item.time % 60).toFixed(2);
+                const timeString = `${minutes}:${seconds.toString().padStart(5, '0')}`;
+
+                let medal = '';
+                if (index === 0) medal = '🥇';
+                else if (index === 1) medal = '🥈';
+                else if (index === 2) medal = '🥉';
+
+                const li = document.createElement('li');
+                li.className = 'leaderboard-item';
+                li.innerHTML = `
+                    <span class="leaderboard-rank rank-${index + 1}">${medal || '#' + (index + 1)}</span>
+                    <span class="leaderboard-name">${item.name}</span>
+                    <span class="leaderboard-time">${timeString}</span>
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        // ===== FALLBACK: LOCAL STORAGE =====
+        function saveScoreLocally(name, time) {
+            let scores = JSON.parse(localStorage.getItem('oceanCleanupScores')) || [];
+            
+            // Check if player exists and if new score is better
+            const existingIndex = scores.findIndex(s => s.name === name);
+            if (existingIndex !== -1) {
+                if (time < scores[existingIndex].time) {
+                    scores[existingIndex].time = time;
+                }
+            } else {
+                scores.push({ name, time });
+            }
+
+            scores.sort((a, b) => a.time - b.time);
+            localStorage.setItem('oceanCleanupScores', JSON.stringify(scores));
+        }
+
+        function loadLeaderboardLocally() {
+            const scores = JSON.parse(localStorage.getItem('oceanCleanupScores')) || [];
+            displayLeaderboard(scores.slice(0, 10));
+        }
+
+        // ===== INITIALIZATION =====
+        let game;
+
+        window.addEventListener('keydown', (e) => {
+            if (document.getElementById('gameScreen').classList.contains('active')) {
+                if (e.key === 'ArrowLeft') game.moveLeft();
+                if (e.key === 'ArrowRight') game.moveRight();
+                if (e.key === ' ') {
+                    e.preventDefault();
+                    game.fish();
+                }
+            }
+        });
+
+        // Auto-update timer
+        setInterval(() => {
+            if (game && game.gameActive) {
+                updateUI();
+            }
+        }, 100);
+
+        document.getElementById('playerName').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') startGame();
+        });
+
+        document.getElementById('playerName').focus();
+    </script>
+</body>
+</html>
